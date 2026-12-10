@@ -106,4 +106,26 @@ def compute_rsi(series, window=14):
     return 100 - (100 / (1 + rs))
 
 
-tab1, tab2 = st.tabs(["📊 Part 1: Individual Stock Analysis", "💼 Part 2: Portfolio
+tab1, tab2 = st.tabs(["📊 Part 1: Individual Stock Analysis", "💼 Part 2: Portfolio Performance Dashboard"])
+
+# ==============================================================================
+# PART 1: INDIVIDUAL STOCK ANALYSIS
+# ==============================================================================
+with tab1:
+    c_in, c_quick = st.columns([2, 3])
+    with c_in:
+        ticker = st.text_input("Enter Stock Ticker (6-Month Analysis)", value="AAPL", key="p1_ticker").strip().upper()
+    with c_quick:
+        st.markdown(
+            "<div style='padding-top:1.85rem; color:#94A3B8; font-size:0.88rem;'>"
+            "Try any public ticker: <code>AAPL</code>, <code>NVDA</code>, <code>MSFT</code>, <code>TSLA</code>, <code>JPM</code>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+
+    if ticker:
+        with st.spinner(f"Fetching 6-month market data for {ticker}..."):
+            df_raw = get_close_prices(ticker, period="6mo")
+
+        if df_raw.empty or ticker not in df_raw.columns or len(df_raw[ticker].dropna()) < 50:
+            st.error(f"Could not load enough
